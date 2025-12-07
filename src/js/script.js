@@ -123,33 +123,36 @@
     renderListings(container, filter);
   }
 
-  function handleContactForm(){
-    var form = document.getElementById('contactForm'); if(!form) return;
+  function handlePostListingForm(){
+    var form = document.getElementById('postListingForm'); if(!form) return;
     form.addEventListener('submit', function(e){
       e.preventDefault();
-      var name = form.name.value.trim();
-      var email = form.email.value.trim();
-      var message = form.message.value.trim();
-      var out = document.getElementById('contactMessage');
-      if(!name || !email || !message){ out.style.color='red'; out.textContent = 'Please fill all fields.'; return }
-      out.style.color=''; out.textContent = 'Sending...';
-
-      // include honeypot field value if present
-      var honeypot = form.website ? form.website.value.trim() : '';
-      fetch('/.netlify/functions/sendContact', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: name, email: email, message: message, listingId: new URLSearchParams(location.search).get('id'), website: honeypot })
-      }).then(function(res){
-        return res.json().catch(function(){ return { ok: false } });
-      }).then(function(data){
-        if(data && data.ok){ out.style.color='green'; out.textContent = data.message || 'Message sent successfully (demo).'; form.reset(); }
-        else if(data && data.error){ out.style.color='red'; out.textContent = data.error; }
-        else { out.style.color='red'; out.textContent = 'Failed to send message.'; }
-      }).catch(function(err){
-        console.error('Contact send error', err);
-        out.style.color='red'; out.textContent = 'Error sending message.';
-      });
+      var out = document.getElementById('postMessage');
+      var type = form.querySelector('input[name="type"]:checked');
+      if(!type){ out.style.color='red'; out.textContent='Please select a type.'; return }
+      
+      var newListing = {
+        id: 'u' + Math.random().toString(36).substr(2, 9),
+        type: type.value,
+        title: form.title.value.trim(),
+        price: Number(form.price.value),
+        location: form.location.value.trim(),
+        shortDescription: form.shortDescription.value.trim(),
+        fullDescription: form.fullDescription.value.trim(),
+        images: form.imageUrl.value.trim() ? [form.imageUrl.value.trim()] : ['https://via.placeholder.com/300x200?text=No+Image'],
+        amenities: form.amenities.value.split(',').map(function(a){ return a.trim() }).filter(function(a){ return a })
+      };
+      if(type.value === 'room' && form.roommateDetails.value.trim()){
+        newListing.roommateDetails = form.roommateDetails.value.trim();
+      }
+      if(form.bedrooms.value) newListing.bedrooms = Number(form.bedrooms.value);
+      if(form.bathrooms.value) newListing.bathrooms = Number(form.bathrooms.value);
+      
+      window.listings.unshift(newListing);
+      // Save to localStorage so new listings persist
+      localStorage.setItem('rentshareListings', JSON.stringify(window.listings));
+      out.style.color='green'; out.textContent='Listing posted! View it on ' + (type.value === 'rental' ? 'rentals.html' : 'rooms.html');
+      form.reset();
     });
   }
 
@@ -165,6 +168,9 @@
     if(page === 'details'){
       renderDetails();
       handleContactForm();
+    }
+    if(page === 'post-listing'){
+      handlePostListingForm();
     }
   });
 

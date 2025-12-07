@@ -1,5 +1,5 @@
 // Sample listings data stored in a JS array for the demo
-window.listings = [
+var defaultListings = [
   {
     id: 'r1',
     type: 'rental',
@@ -56,3 +56,13 @@ window.listings = [
     amenities: ['Wi-Fi', 'Street parking']
   }
 ];
+
+// Load listings from localStorage if available, otherwise use defaults
+(function(){
+  try {
+    var stored = localStorage.getItem('rentshareListings');
+    window.listings = stored ? JSON.parse(stored) : defaultListings;
+  } catch(e) {
+    window.listings = defaultListings;
+  }
+})();

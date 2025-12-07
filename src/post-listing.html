@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Post a Listing — RentShare</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="post-listing">
+  <header class="site-header">
+    <h1 class="brand"><a href="index.html">RentShare</a></h1>
+    <nav class="top-nav">
+      <a href="rentals.html">Properties for Rent</a>
+      <a href="rooms.html">Room Sharing</a>
+      <a href="post-listing.html" class="btn-nav">+ Post Listing</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <h2>Post a New Listing</h2>
+    <section class="post-form-section">
+      <form id="postListingForm" class="post-form">
+        <fieldset>
+          <legend>Listing Type</legend>
+          <label>
+            <input type="radio" name="type" value="rental" required> Property for Rent
+          </label>
+          <label>
+            <input type="radio" name="type" value="room" required> Room Sharing
+          </label>
+        </fieldset>
+
+        <fieldset>
+          <legend>Basic Info</legend>
+          <input name="title" placeholder="Title (e.g., Sunny 2BR Apartment)" required />
+          <input name="location" placeholder="Location (city, neighbourhood)" required />
+          <input name="price" type="number" placeholder="Price per month ($)" required />
+          <textarea name="shortDescription" placeholder="Short description (1-2 lines)" required></textarea>
+          <textarea name="fullDescription" placeholder="Full description (details, amenities, rules)" required></textarea>
+        </fieldset>
+
+        <fieldset>
+          <legend>Details</legend>
+          <input name="bedrooms" type="number" placeholder="Bedrooms (optional)" />
+          <input name="bathrooms" type="number" placeholder="Bathrooms (optional)" />
+          <input name="imageUrl" placeholder="Image URL (paste URL of an image)" />
+          <textarea name="amenities" placeholder="Amenities (comma-separated: WiFi, Parking, Laundry)"></textarea>
+        </fieldset>
+
+        <fieldset>
+          <legend>For Room Sharing Only</legend>
+          <textarea name="roommateDetails" placeholder="Roommate details (optional: who lives here, house rules)"></textarea>
+        </fieldset>
+
+        <button type="submit" class="btn">Post Listing</button>
+      </form>
+      <div id="postMessage" class="note"></div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
