@@ -1,0 +1,13 @@
+{
+  "name": "rentshare-demo",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "netlify dev",
+    "start": "netlify dev",
+    "build": "echo \"No build step\""
+  },
+  "devDependencies": {
+    "netlify-cli": "^12.0.0"
+  }
+}

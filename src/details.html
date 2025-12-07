@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Listing details — RentShare</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="details">
+  <header class="site-header">
+    <h1 class="brand"><a href="index.html">RentShare</a></h1>
+    <nav class="top-nav">
+      <a href="rentals.html">Properties for Rent</a>
+      <a href="rooms.html">Room Sharing</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div id="details" class="details-container"></div>
+    <section class="contact-section">
+      <h3>Contact about this listing</h3>
+      <form id="contactForm" class="contact-form">
+        <input name="name" placeholder="Your name" required />
+        <input name="email" type="email" placeholder="Your email" required />
+        <textarea name="message" placeholder="Message" required></textarea>
+        <!-- Honeypot field to trap bots: keep this hidden from users -->
+        <input name="website" type="text" style="display:none" tabindex="-1" autocomplete="off" />
+        <button type="submit" class="btn">Send Message</button>
+      </form>
+      <div id="contactMessage" class="note"></div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
