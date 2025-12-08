@@ -174,10 +174,18 @@
         var files = fileInput.files ? Array.from(fileInput.files) : [];
         files.slice(0,6).forEach(function(f){
           var url = URL.createObjectURL(f);
-          addPreview(url, f.name);
-          // revoke url after image loads to free memory
-          var img = previewEl.querySelector('img:last-child');
-          if(img){ img.onload = function(){ URL.revokeObjectURL(url); }; }
+          var d = document.createElement('div');
+          var im = document.createElement('img'); 
+          im.src = url; 
+          im.alt = f.name;
+          im.style.width = '96px';
+          im.style.height = '72px';
+          im.style.objectFit = 'cover';
+          im.style.borderRadius = '6px';
+          im.style.border = '1px solid #e6e9ef';
+          d.appendChild(im);
+          previewEl.appendChild(d);
+          // Keep the object URL alive - don't revoke it
         });
       });
     }
