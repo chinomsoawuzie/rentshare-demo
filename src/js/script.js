@@ -10,7 +10,7 @@
     return decodeURIComponent(results[2].replace(/\+/g,' '));
   }
 
-  function formatPrice(p){return '$' + p}
+  function formatPrice(p){return '₦' + p.toLocaleString()}
 
   function createCard(listing){
     var a = document.createElement('a');
