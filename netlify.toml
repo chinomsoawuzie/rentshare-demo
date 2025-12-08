@@ -1,0 +1,13 @@
+[dev]
+  functions = "netlify/functions"
+  publish = "src"
+
+[build]
+  command = "echo 'no build'"
+  publish = "src"
+  functions = "netlify/functions"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

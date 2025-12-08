@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Home — RentShare</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body data-page="index">
+  <header class="site-header">
+    <h1 class="brand">RentShare</h1>
+    <nav class="top-nav">
+      <a href="rentals.html">Properties for Rent</a>
+      <a href="rooms.html">Room Sharing</a>
+      <a href="post-listing.html" class="btn-nav">+ Post Listing</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h2>Find a place you'll love</h2>
+      <form id="searchForm" class="search-form">
+        <input id="qLocation" name="location" placeholder="Location (city or neighbourhood)" />
+        <input id="minPrice" name="minPrice" type="number" placeholder="Min price" />
+        <input id="maxPrice" name="maxPrice" type="number" placeholder="Max price" />
+        <select id="propertyType" name="type">
+          <option value="all">Any</option>
+          <option value="rental">Properties for Rent</option>
+          <option value="room">Room Sharing</option>
+        </select>
+        <button type="submit" class="btn">Search</button>
+      </form>
+
+      <div class="quick-links">
+        <a class="btn" href="rentals.html">Properties for Rent</a>
+        <a class="btn" href="rooms.html">Room Sharing</a>
+      </div>
+    </section>
+
+    <section id="featured" class="listings-section">
+      <h3>Featured listings</h3>
+      <div id="featuredList" class="grid"></div>
+    </section>
+  </main>
+
+  <script src="js/data.js"></script>
+  <script src="js/script.js"></script>
+</body>
+</html>
