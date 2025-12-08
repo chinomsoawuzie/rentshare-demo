@@ -125,6 +125,62 @@
 
   function handlePostListingForm(){
     var form = document.getElementById('postListingForm'); if(!form) return;
+    var fileInput = document.getElementById('imageFiles');
+    var previewEl = document.getElementById('imagePreview');
+
+    function clearPreviews(){ if(previewEl) previewEl.innerHTML = ''; }
+    function addPreview(imgSrc, name){
+      if(!previewEl) return;
+      var d = document.createElement('div');
+      var im = document.createElement('img'); im.src = imgSrc; im.alt = name || 'preview';
+      d.appendChild(im);
+      previewEl.appendChild(d);
+    }
+
+    // Resize image using canvas and return data URL
+    function resizeImage(file, maxWidth, maxHeight, quality){
+      return new Promise(function(resolve, reject){
+        var reader = new FileReader();
+        reader.onload = function(ev){
+          var img = new Image();
+          img.onload = function(){
+            var w = img.width, h = img.height;
+            var ratio = Math.min(maxWidth / w, maxHeight / h, 1);
+            var tw = Math.round(w * ratio), th = Math.round(h * ratio);
+            var canvas = document.createElement('canvas');
+            canvas.width = tw; canvas.height = th;
+            var ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, tw, th);
+            try{
+              var dataUrl = canvas.toDataURL('image/jpeg', quality || 0.8);
+              resolve({ data: dataUrl, size: Math.round((dataUrl.length - 'data:image/jpeg;base64,'.length) * 3/4) });
+            }catch(e){
+              // fallback to original
+              resolve({ data: ev.target.result, size: file.size });
+            }
+          };
+          img.onerror = function(){ reject(new Error('Image load error')); };
+          img.src = ev.target.result;
+        };
+        reader.onerror = function(){ reject(new Error('File read error')); };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    // Show previews when files selected
+    if(fileInput && previewEl){
+      fileInput.addEventListener('change', function(){
+        clearPreviews();
+        var files = fileInput.files ? Array.from(fileInput.files) : [];
+        files.slice(0,6).forEach(function(f){
+          var url = URL.createObjectURL(f);
+          addPreview(url, f.name);
+          // revoke url after image loads to free memory
+          var img = previewEl.querySelector('img:last-child');
+          if(img){ img.onload = function(){ URL.revokeObjectURL(url); }; }
+        });
+      });
+    }
     form.addEventListener('submit', function(e){
       e.preventDefault();
       var out = document.getElementById('postMessage');
@@ -139,7 +195,7 @@
         location: form.location.value.trim(),
         shortDescription: form.shortDescription.value.trim(),
         fullDescription: form.fullDescription.value.trim(),
-        images: form.imageUrl.value.trim() ? [form.imageUrl.value.trim()] : ['https://via.placeholder.com/300x200?text=No+Image'],
+        images: [],
         amenities: form.amenities.value.split(',').map(function(a){ return a.trim() }).filter(function(a){ return a })
       };
       if(type.value === 'room' && form.roommateDetails.value.trim()){
@@ -148,12 +204,51 @@
       if(form.bedrooms.value) newListing.bedrooms = Number(form.bedrooms.value);
       if(form.bathrooms.value) newListing.bathrooms = Number(form.bathrooms.value);
       
-      window.listings.unshift(newListing);
-      // Save to localStorage so new listings persist
-      localStorage.setItem('rentshareListings', JSON.stringify(window.listings));
-      out.style.color='green'; out.textContent='Listing posted! View it on ' + (type.value === 'rental' ? 'rentals.html' : 'rooms.html');
-      form.reset();
+      // Handle image files (if any) - read as data URLs so they persist in localStorage
+      var fileInput = document.getElementById('imageFiles') || form.querySelector('input[name="images"]');
+      var files = fileInput && fileInput.files && fileInput.files.length ? Array.from(fileInput.files) : [];
+
+      function readAndResizeFiles(files){
+        var maxW = 1600, maxH = 1200, quality = 0.78;
+        return Promise.all(files.map(function(f){ return resizeImage(f, maxW, maxH, quality); }));
+      }
+
+      if(files.length){
+        // read & resize images
+        readAndResizeFiles(files).then(function(results){
+          var total = results.reduce(function(s, r){ return s + (r.size||0); }, 0);
+          var maxTotal = 6 * 1024 * 1024; // 6MB total recommended for localStorage
+          if(total > maxTotal){
+            out.style.color='orange';
+            out.textContent = 'Warning: images are large and may not persist reliably in localStorage.';
+          }
+          newListing.images = results.map(function(r){ return r.data });
+          // also refresh previews to use resized data URLs
+          try{ if(previewEl){ previewEl.innerHTML=''; newListing.images.slice(0,6).forEach(function(d){ addPreview(d); }); } }catch(e){}
+          finalizeListing(newListing, out, form, type);
+        }).catch(function(err){
+          console.error('Image process error', err);
+          out.style.color='red'; out.textContent = 'Failed to process images. Try smaller files.';
+        });
+      } else {
+        // No images uploaded: fallback placeholder
+        newListing.images = ['https://via.placeholder.com/300x200?text=No+Image'];
+        finalizeListing(newListing, out, form, type);
+      }
     });
+  }
+
+  function finalizeListing(newListing, out, form, type){
+    if(type.value === 'room' && form.roommateDetails.value.trim()){
+      newListing.roommateDetails = form.roommateDetails.value.trim();
+    }
+    if(form.bedrooms.value) newListing.bedrooms = Number(form.bedrooms.value);
+    if(form.bathrooms.value) newListing.bathrooms = Number(form.bathrooms.value);
+    window.listings.unshift(newListing);
+    // Save to localStorage so new listings persist
+    try{ localStorage.setItem('rentshareListings', JSON.stringify(window.listings)); }catch(e){ console.warn('LocalStorage save failed', e); }
+    out.style.color='green'; out.textContent='Listing posted! View it on ' + (type.value === 'rental' ? 'rentals.html' : 'rooms.html');
+    form.reset();
   }
 
   document.addEventListener('DOMContentLoaded', function(){

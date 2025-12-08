@@ -43,7 +43,10 @@
           <legend>Details</legend>
           <input name="bedrooms" type="number" placeholder="Bedrooms (optional)" />
           <input name="bathrooms" type="number" placeholder="Bathrooms (optional)" />
-          <input name="imageUrl" placeholder="Image URL (paste URL of an image)" />
+          <!-- Allow selecting multiple images from device or using camera on mobile -->
+          <input id="imageFiles" name="images" type="file" accept="image/*" multiple capture="environment" />
+          <small class="muted">You can upload multiple images or capture from your device camera (mobile).</small>
+          <div id="imagePreview" class="image-preview" aria-live="polite"></div>
           <textarea name="amenities" placeholder="Amenities (comma-separated: WiFi, Parking, Laundry)"></textarea>
         </fieldset>
 
